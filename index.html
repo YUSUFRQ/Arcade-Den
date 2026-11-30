@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arcade Den – Free Games</title>
+<meta name="description" content="Play Dead Lot, Hollow, chess, and quick minigames at Arcade Den.">
+<meta property="og:title" content="Arcade Den – Free Games">
+<meta property="og:description" content="Play survival games and quick minigames with friends.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -25,8 +30,9 @@ nav button:hover{background:var(--panel);color:var(--text)}
 nav button.on{background:var(--accent);color:#fff}
 main{flex:1;padding:24px;min-width:0}
 h2{font-family:Fredoka;font-size:22px;margin:0 0 14px}
-.featured{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;background:linear-gradient(135deg,#2a1f6b,#13102a);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:30px}
-.featured .art{border-radius:14px;min-height:220px}
+.featured{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;background:linear-gradient(135deg,#2a1f6b,#13102a);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:30px}
+.featured .art{border-radius:14px;min-height:0;width:100%;min-width:0}
+.featured>div{min-width:0}
 .featured h1{font-family:Fredoka;font-size:36px;margin:6px 0}
 .featured p{color:var(--dim);line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
@@ -45,6 +51,7 @@ h2{font-family:Fredoka;font-size:22px;margin:0 0 14px}
 #player{display:none}
 .stage{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;max-height:75vh;width:100%;border:1px solid var(--line)}
 .stage iframe{width:100%;height:100%;border:0;display:block}
+.stage.miniplayer{aspect-ratio:auto;height:640px;max-height:none}
 .bar{display:flex;align-items:center;gap:12px;margin:12px 0 20px;flex-wrap:wrap}
 .bar h1{font-family:Fredoka;margin:0;font-size:26px;flex:1}
 .about{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:28px;line-height:1.6}
@@ -55,6 +62,19 @@ h2{font-family:Fredoka;font-size:22px;margin:0 0 14px}
 @media(max-width:760px){.chips{display:flex}}
 .chips button{white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:600 13px Inter}
 .chips button.on{background:var(--accent);border-color:var(--accent)}
+/* Compact minigames stay separate from the main games. */
+.minigame-section{margin-top:28px}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,120px));gap:16px}
+.mini-card{display:block;text-decoration:none;min-width:0;transition:transform .15s}
+.mini-card:hover{transform:translateY(-3px)}
+.mini-card:focus-visible{outline:2px solid var(--accent2);outline-offset:4px}
+.mini-card .art{aspect-ratio:1;border:1px solid var(--line);border-radius:8px;font-size:42px}
+.mini-card .t{font-size:13px;font-weight:600;line-height:1.4;margin-top:8px;overflow-wrap:anywhere}
+#heading:empty{display:none}
+[hidden]{display:none!important}
+@media(max-width:760px){.mini-grid{grid-template-columns:repeat(auto-fill,minmax(88px,104px));gap:14px}header{gap:10px;padding:12px}.search input{font-size:13px}}
+@media(min-width:761px) and (max-width:1000px){.featured{grid-template-columns:minmax(0,1fr)}.featured .art{min-height:140px;max-height:180px}.featured h1{font-size:28px}.featured p{margin:8px 0}}
+@media(prefers-reduced-motion:reduce){.mini-card,.card{transition:none}.mini-card:hover,.card:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -71,9 +91,10 @@ h2{font-family:Fredoka;font-size:22px;margin:0 0 14px}
       <div id="feat"></div>
       <h2 id="heading">All games</h2>
       <div class="grid" id="grid"></div>
+      <section class="minigame-section" id="minigames"><h2>Minigames</h2><div class="mini-grid" id="mini-grid"></div></section>
     </section>
     <section id="player">
-      <div class="stage"><iframe id="frame" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe></div>
+      <div class="stage"><iframe title="Game player" id="frame" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe></div>
       <div class="bar">
         <h1 id="ptitle"></h1>
         <button class="btn ghost" onclick="fullscreen()">⛶ Fullscreen</button>
@@ -97,18 +118,31 @@ const GAMES = [
     description:"Something lives in these halls. Sneak through the dark, keep quiet, hide when you have to, and find your way out before it finds you.",
     controls:"WASD move · Shift sprint (loud) · C crouch (quiet) · F flashlight · E hide / open doors. On mobile, the left thumb moves." },
   { id:"free-move-chess", title:"Free Move Chess", file:"free-move-chess.html", icon:"♞",
-    colors:["#c9a66b","#3b2a18"], categories:["Strategy","Board","Puzzle"],
+    colors:["#c9a66b","#3b2a18"], categories:["Minigames","Strategy","Board","Puzzle"],
     description:"Chess where you don't follow the rules — but the bot does. Ignore checks, move twice, move the bot's pieces, and see how long it takes the bot to punish you.",
     controls:"Click a piece, then click any square that isn't held by your own piece." },
+  { id:"connect-four", title:"Connect Four", file:"connect-four.html", icon:"🔴",
+    colors:["#427ecd","#172746"], categories:["Minigames","Strategy","Board"],
+    description:"Drop discs and connect four in a row. Play together on one device or take on a bot with five difficulty levels.",
+    controls:"Tap a column to drop a disc. Connect four horizontally, vertically, or diagonally. Keyboard: 1–7 select a column." },
+  { id:"tic-tac-toe", title:"Tic Tac Toe", file:"tic-tac-toe.html", icon:"✕",
+    colors:["#c95f8a","#3d203e"], categories:["Minigames","Strategy","Board"],
+    description:"Get three in a row before your opponent. Choose two players or a bot on Easy, Medium, or Hard.",
+    controls:"Tap an empty square to place X or O. Make a horizontal, vertical, or diagonal line of three." },
+  { id:"wordle", title:"Wordle", file:"wordle.html", icon:"🔤",
+    colors:["#5a9665","#1b3529"], categories:["Minigames","Puzzle"],
+    description:"Guess the daily five-letter word in six tries. Your progress and streaks are saved on this device and browser.",
+    controls:"Type a five-letter word using the keyboard or on-screen keys, then press Enter. Green means the right spot; yellow means the wrong spot; grey means absent." },
 ];
 /* ========================================== */
 
-const ICONS={All:"🎮",Action:"💥",Survival:"🔥",Horror:"👻",Stealth:"🤫",Strategy:"🧠",Board:"♟️",Puzzle:"🧩"};
-const cats=["All",...new Set(GAMES.flatMap(g=>g.categories))];
+const ICONS={Minigames:"🕹️",All:"🎮",Action:"💥",Survival:"🔥",Horror:"👻",Stealth:"🤫",Strategy:"🧠",Board:"♟️",Puzzle:"🧩"};
+const cats=["All","Minigames",...new Set(GAMES.flatMap(g=>g.categories).filter(c=>c!=="Minigames"))];
 let cat="All";
 const $=id=>document.getElementById(id);
 const art=g=>`<div class="art" style="background:radial-gradient(circle at 70% 30%,${g.colors[0]},${g.colors[1]})">${g.icon}<b>${g.title}</b></div>`;
 const card=g=>`<div class="card" onclick="go('${g.id}')">${art(g)}<div class="info"><div class="t">${g.title}</div><div class="tags">${g.categories.map(c=>`<span class="tag">${c}</span>`).join("")}</div></div></div>`;
+const miniCard=g=>`<a class="mini-card" href="#/${g.id}" aria-label="Play ${g.title}"><div class="art" style="background:radial-gradient(circle at 70% 30%,${g.colors[0]},${g.colors[1]})" aria-hidden="true">${g.icon}</div><div class="t">${g.title}</div></a>`;
 function renderCats(){
   const b=c=>`<button class="${c===cat?'on':''}" onclick="setCat('${c}')">${ICONS[c]||"🎲"} ${c}</button>`;
   $("nav").innerHTML=cats.map(b).join("");$("chips").innerHTML=cats.map(b).join("");
@@ -121,7 +155,13 @@ function renderHome(){
   const f=GAMES[0];
   $("feat").innerHTML=(!q&&cat==="All")?`<div class="featured">${art(f).replace('class="art"','class="art" ')}<div><span class="tag">⭐ Featured</span><h1>${f.title}</h1><p>${f.description}</p><button class="btn" onclick="go('${f.id}')">▶ Play now</button></div></div>`:"";
   $("heading").textContent=q?`Results for “${$("q").value}”`:(cat==="All"?"All games":cat+" games");
-  $("grid").innerHTML=list.map(card).join("")||`<div class="empty">No games found. Try another search.</div>`;
+  const big=list.filter(g=>!g.categories.includes("Minigames"));
+  const minis=list.filter(g=>g.categories.includes("Minigames"));
+  $("grid").innerHTML=big.map(card).join("")||(!minis.length?`<div class="empty">No games found. Try another search.</div>`:"");
+  if(!q&&cat==="All")$("heading").textContent="Featured games";
+  if(cat==="Minigames"&&!q)$("heading").textContent="";
+  $("minigames").hidden=!minis.length;
+  $("mini-grid").innerHTML=minis.map(miniCard).join("");
 }
 function go(id){location.hash=id?"#/"+id:"";if(!id)history.replaceState(null,"",location.pathname);route()}
 function route(){
@@ -130,6 +170,8 @@ function route(){
   if(!g){$("frame").src="about:blank";renderHome();document.title="Arcade Den – Free Games";return}
   document.title=g.title+" – Arcade Den";
   if(!$("frame").src.endsWith(g.file))$("frame").src=g.file;
+  $("frame").title=g.title;
+  $("frame").parentElement.classList.toggle("miniplayer",g.categories.includes("Minigames"));
   $("ptitle").textContent=g.title;
   $("pabout").innerHTML=`<h3>About ${g.title}</h3><p>${g.description}</p><h3>How to play</h3><p>${g.controls}</p><div class="tags">${g.categories.map(c=>`<span class="tag">${c}</span>`).join("")}</div>`;
   $("more").innerHTML=GAMES.filter(x=>x.id!==g.id).map(card).join("");
